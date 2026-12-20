@@ -17,7 +17,7 @@ class AppState extends ChangeNotifier {
 
   static const _defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'https://waqtak.wasmer.app',
   );
 
   final _secure = const FlutterSecureStorage();

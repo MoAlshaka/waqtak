@@ -38,7 +38,7 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://waqtak.wasmer.app
 
       - name: Rename the artifact
         run: |
