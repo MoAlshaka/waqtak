@@ -224,6 +224,13 @@ class BlockCard extends StatelessWidget {
                               ),
                               icon: Icons.schedule_rounded,
                             ),
+                            if (block.reminderLeadMinutes >= 0)
+                              Tag(
+                                label: block.reminderLeadMinutes == 0
+                                    ? s('onTime')
+                                    : '${block.reminderLeadMinutes} ${s('minBefore')}',
+                                icon: Icons.notifications_active_outlined,
+                              ),
                             if (block.repeats)
                               Tag(
                                 label: block.recurrence == 'daily' ? s('daily') : s('weekly'),

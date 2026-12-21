@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Casts\UtcInstant;
+
 use App\Support\WallClock;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
@@ -26,10 +28,12 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'email_verified_at' => UtcInstant::class,
             'password' => 'hashed',
-            'plan_expires_at' => 'datetime',
-            'last_active_at' => 'datetime',
+            'plan_expires_at' => UtcInstant::class,
+            'last_active_at' => UtcInstant::class,
+            'created_at' => UtcInstant::class,
+            'updated_at' => UtcInstant::class,
         ];
     }
 

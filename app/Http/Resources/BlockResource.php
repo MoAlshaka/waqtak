@@ -11,7 +11,7 @@ class BlockResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $now = CarbonImmutable::now();
+        $now = CarbonImmutable::now('UTC');
 
         return [
             'id' => $this->id,

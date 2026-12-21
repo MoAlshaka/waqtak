@@ -39,6 +39,11 @@ class S {
     'noCategory': {'ar': 'بدون تصنيف', 'en': 'No category'},
     'reminder': {'ar': 'التذكير', 'en': 'Reminder'},
     'noReminder': {'ar': 'بدون تذكير', 'en': 'No reminder'},
+    'onTime': {'ar': 'في نفس الموعد', 'en': 'Exactly on time'},
+    'serverInvalid': {
+      'ar': 'اكتب عنوان صحيح زي https://waqtak.wasmer.app',
+      'en': 'Enter a valid address like https://waqtak.wasmer.app',
+    },
     'repeat': {'ar': 'التكرار', 'en': 'Repeat'},
     'never': {'ar': 'أبداً', 'en': 'Never'},
     'daily': {'ar': 'كل يوم', 'en': 'Daily'},

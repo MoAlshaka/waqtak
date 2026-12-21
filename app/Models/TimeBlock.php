@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Casts\UtcInstant;
+
 use App\Support\WallClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,10 +24,12 @@ class TimeBlock extends Model
     {
         return [
             'date' => 'date:Y-m-d',
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
+            'starts_at' => UtcInstant::class,
+            'ends_at' => UtcInstant::class,
             'recurrence_days' => 'array',
             'reminder_lead_minutes' => 'integer',
+            'created_at' => UtcInstant::class,
+            'updated_at' => UtcInstant::class,
         ];
     }
 
@@ -89,7 +93,7 @@ class TimeBlock extends Model
 
     public function isNow(?CarbonImmutable $now = null): bool
     {
-        $now ??= CarbonImmutable::now();
+        $now ??= CarbonImmutable::now('UTC');
 
         return $this->starts_at->lessThanOrEqualTo($now) && $this->ends_at->greaterThan($now);
     }

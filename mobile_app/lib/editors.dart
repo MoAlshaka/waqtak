@@ -261,11 +261,15 @@ class _BlockEditorSheetState extends State<BlockEditorSheet> {
             DropdownButtonFormField<int>(
               initialValue: _lead,
               decoration: InputDecoration(labelText: s('reminder')),
-              items: [0, 5, 10, 15, 30, 60]
+              items: [-1, 0, 5, 10, 15, 30, 60]
                   .map((value) => DropdownMenuItem(
                         value: value,
                         child: Text(
-                          value == 0 ? s('noReminder') : '$value ${s('minBefore')}',
+                          value < 0
+                              ? s('noReminder')
+                              : value == 0
+                                  ? s('onTime')
+                                  : '$value ${s('minBefore')}',
                           style: const TextStyle(fontSize: 13),
                         ),
                       ))
@@ -504,15 +508,17 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             DropdownButtonFormField<int>(
               initialValue: _lead,
               decoration: InputDecoration(labelText: s('reminder')),
-              items: [0, 10, 30, 60, 180, 1440]
+              items: [-1, 0, 10, 30, 60, 180, 1440]
                   .map((value) => DropdownMenuItem(
                         value: value,
                         child: Text(
-                          value == 0
+                          value < 0
                               ? s('noReminder')
-                              : value == 1440
-                                  ? s('dayBefore')
-                                  : '$value ${s('minBefore')}',
+                              : value == 0
+                                  ? s('onTime')
+                                  : value == 1440
+                                      ? s('dayBefore')
+                                      : '$value ${s('minBefore')}',
                           style: const TextStyle(fontSize: 13),
                         ),
                       ))

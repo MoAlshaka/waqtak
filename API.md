@@ -85,6 +85,8 @@ Day response (trimmed):
   start the block is treated as crossing midnight.
 - `recurrence`: `none` | `daily` | `weekly`. `recurrence_days` is ISO weekdays `1..7`
   (Monday = 1) and only used with `weekly`.
+- `reminder_lead_minutes`: `-1` = no reminder, `0` = exactly at the item's own time,
+  `n > 0` = n minutes before.
 - Recurring blocks are materialised 120 days ahead; `php artisan schedule:extend` tops
   them up, so a series never runs out.
 
@@ -127,6 +129,16 @@ Deleting a category keeps the blocks and tasks (they become uncategorised).
 - `403` suspended account, or an admin-only route
 - `404` the resource belongs to another user (we never reveal it exists)
 - `422` validation: `{"message": "...", "errors": {"field": ["..."]}}`
+
+## Reminder timing
+
+A reminder fires at `start - reminder_lead_minutes` (blocks) or `due - reminder_lead_minutes`
+(tasks), computed in UTC and stored on the `reminders` row. `0` fires at the item's own
+time; `-1` creates no reminder at all. The dispatcher (`reminders:dispatch`) sends anything
+due and cancels reminders more than 60 minutes late instead of firing them.
+
+Example: a block at 21:00 in `Africa/Cairo` with a 10-minute lead stores
+`starts_at = 19:00 UTC` and a reminder at `18:50 UTC` — 20:50 on the user's clock.
 
 ## Timezones — how to not get this wrong
 

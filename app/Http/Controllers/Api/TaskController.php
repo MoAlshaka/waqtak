@@ -44,7 +44,7 @@ class TaskController extends Controller
         }
 
         if ($request->boolean('overdue')) {
-            $query->where('done', false)->where('due_at', '<', CarbonImmutable::now());
+            $query->where('done', false)->where('due_at', '<', CarbonImmutable::now('UTC'));
         }
 
         if ($priority = $request->query('priority')) {

@@ -41,10 +41,14 @@
                         {{ $block->recurrence === 'daily' ? __('Daily') : __('Weekly') }}
                     </span>
                 @endif
-                @if ($block->reminder_lead_minutes > 0)
+                @if ($block->reminder_lead_minutes >= 0)
                     <span class="chip ghost">
                         <x-icon name="bell" style="width:13px;height:13px" />
-                        {{ $block->reminder_lead_minutes }} {{ __('min before') }}
+                        @if ($block->reminder_lead_minutes === 0)
+                            {{ __('On time') }}
+                        @else
+                            {{ $block->reminder_lead_minutes }} {{ __('min before') }}
+                        @endif
                     </span>
                 @endif
                 @if ($isNow)

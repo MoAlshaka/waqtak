@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Casts\UtcInstant;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +16,11 @@ class DeviceToken extends Model
 
     protected function casts(): array
     {
-        return ['last_seen_at' => 'datetime'];
+        return [
+            'last_seen_at' => UtcInstant::class,
+            'created_at' => UtcInstant::class,
+            'updated_at' => UtcInstant::class,
+        ];
     }
 
     public function user(): BelongsTo

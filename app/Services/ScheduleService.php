@@ -22,7 +22,7 @@ class ScheduleService
         $date = $this->normaliseDate($date, $timezone);
         $startLocal = CarbonImmutable::parse($date, $timezone)->startOfDay();
         $endLocal = $startLocal->addDay();
-        $now = CarbonImmutable::now();
+        $now = CarbonImmutable::now('UTC');
 
         $blocks = TimeBlock::forUser($user->id)
             ->overlappingUtc($startLocal->utc(), $endLocal->utc())
@@ -56,7 +56,7 @@ class ScheduleService
         $start = $this->normaliseDate($start, $timezone);
         $first = CarbonImmutable::parse($start, $timezone)->startOfDay();
         $last = $first->addDays(7);
-        $now = CarbonImmutable::now();
+        $now = CarbonImmutable::now('UTC');
 
         $blocks = TimeBlock::forUser($user->id)
             ->overlappingUtc($first->utc(), $last->utc())

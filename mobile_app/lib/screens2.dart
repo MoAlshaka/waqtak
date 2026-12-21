@@ -49,7 +49,7 @@ class WeekScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => state.loadWeek(AppState.startOfWeek(state.todayDate())),
+                  onPressed: () => state.loadWeek(AppState.startOfWeek(state.day?.date ?? state.todayDate())),
                   child: Text(s('week'), style: const TextStyle(fontSize: 12)),
                 ),
               ),
@@ -196,7 +196,7 @@ class _TasksScreenState extends State<TasksScreen> {
               child: Text(s('tasks'), style: Theme.of(context).textTheme.displaySmall),
             ),
             IconButton(
-              onPressed: () => showTaskEditor(context),
+              onPressed: () => showTaskEditor(context, date: state.day?.date),
               style: IconButton.styleFrom(
                 backgroundColor: Tokens.primary,
                 foregroundColor: Colors.white,
@@ -239,7 +239,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   title: s('nothingPlanned'),
                   body: s('tasksDueToday'),
                   action: FilledButton(
-                    onPressed: () => showTaskEditor(context),
+                    onPressed: () => showTaskEditor(context, date: state.day?.date),
                     child: Text(s('addTask')),
                   ),
                 )
@@ -259,8 +259,17 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 }
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _server = TextEditingController();
+  String? _serverError;
+  bool _seeded = false;
 
   static const _zones = [
     'Africa/Cairo',
@@ -274,6 +283,35 @@ class SettingsScreen extends StatelessWidget {
     'Asia/Tokyo',
     'UTC',
   ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_seeded) {
+      _server.text = AppScope.of(context).baseUrl;
+      _seeded = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    _server.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveServer() async {
+    final state = AppScope.of(context);
+    final s = AppStrings.of(context);
+    final saved = await state.setBaseUrl(_server.text);
+
+    if (!mounted) return;
+    setState(() => _serverError = saved ? null : s('serverInvalid'));
+
+    if (saved) {
+      _server.text = state.baseUrl;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s('saved'))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -389,12 +427,23 @@ class SettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(s('server'), style: const TextStyle(fontSize: 12.5, color: Tokens.textMuted)),
-              const SizedBox(height: 6),
-              Text(
-                state.baseUrl,
+              TextField(
+                controller: _server,
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontSize: 12.5, color: Tokens.textDim),
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: s('server'),
+                  hintText: 'https://waqtak.wasmer.app',
+                  errorText: _serverError,
+                ),
+                onSubmitted: (_) => _saveServer(),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _saveServer,
+                icon: const Icon(Icons.save_rounded, size: 16),
+                label: Text(s('save')),
               ),
               const Divider(height: 26),
               OutlinedButton.icon(

@@ -70,7 +70,8 @@ class LocalReminders {
     var id = 1000;
 
     for (final block in blocks) {
-      if (block.reminderLeadMinutes <= 0) continue;
+      // -1 = no reminder, 0 = exactly at the item's own time.
+      if (block.reminderLeadMinutes < 0) continue;
       final fireAt = block.startsAt.subtract(Duration(minutes: block.reminderLeadMinutes));
       if (fireAt.isBefore(now) || fireAt.isAfter(horizon)) continue;
 
@@ -84,7 +85,7 @@ class LocalReminders {
     }
 
     for (final task in tasks) {
-      if (task.done || task.reminderLeadMinutes <= 0) continue;
+      if (task.done || task.reminderLeadMinutes < 0) continue;
       final fireAt = task.dueAt.subtract(Duration(minutes: task.reminderLeadMinutes));
       if (fireAt.isBefore(now) || fireAt.isAfter(horizon)) continue;
 

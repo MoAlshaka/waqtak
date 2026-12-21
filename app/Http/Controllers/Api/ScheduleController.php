@@ -58,7 +58,7 @@ class ScheduleController extends Controller
         return [
             'date' => $day['date'],
             'timezone' => $day['timezone'],
-            'now' => CarbonImmutable::now()->utc()->toIso8601String(),
+            'now' => CarbonImmutable::now('UTC')->toIso8601String(),
             'summary' => $day['summary'],
             'current_block' => $current,
             'blocks' => $blocks,

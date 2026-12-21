@@ -24,7 +24,7 @@ class TaskResource extends JsonResource
             'done' => $this->done,
             'completed_at' => $this->completed_at?->utc()->toIso8601String(),
             'completion_note' => $this->completion_note,
-            'is_overdue' => $this->isOverdue(CarbonImmutable::now()),
+            'is_overdue' => $this->isOverdue(CarbonImmutable::now('UTC')),
             'reminder_lead_minutes' => $this->reminder_lead_minutes,
             'recurrence' => $this->recurrence,
             'recurrence_days' => $this->recurrence_days,

@@ -102,7 +102,7 @@ class DashboardController extends Controller
             'start_time' => [$required, 'regex:/^\d{1,2}:\d{2}(:\d{2})?$/'],
             'end_time' => [$required, 'regex:/^\d{1,2}:\d{2}(:\d{2})?$/'],
             'category_id' => ['nullable', 'integer'],
-            'reminder_lead_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
+            'reminder_lead_minutes' => ['nullable', 'integer', 'min:-1', 'max:1440'],
             'recurrence' => ['nullable', 'in:none,daily,weekly'],
             'recurrence_days' => ['nullable', 'array'],
             'recurrence_days.*' => ['integer', 'min:1', 'max:7'],

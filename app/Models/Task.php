@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Casts\UtcInstant;
+
 use App\Support\WallClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,11 +27,13 @@ class Task extends Model
     {
         return [
             'due_date' => 'date:Y-m-d',
-            'due_at' => 'datetime',
+            'due_at' => UtcInstant::class,
             'done' => 'boolean',
-            'completed_at' => 'datetime',
+            'completed_at' => UtcInstant::class,
             'recurrence_days' => 'array',
             'reminder_lead_minutes' => 'integer',
+            'created_at' => UtcInstant::class,
+            'updated_at' => UtcInstant::class,
         ];
     }
 
@@ -79,6 +83,6 @@ class Task extends Model
 
     public function isOverdue(?CarbonImmutable $now = null): bool
     {
-        return ! $this->done && $this->due_at->lessThan($now ?? CarbonImmutable::now());
+        return ! $this->done && $this->due_at->lessThan($now ?? CarbonImmutable::now('UTC'));
     }
 }

@@ -33,8 +33,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     final state = AppScope.of(context);
+    final s = AppStrings.of(context);
     setState(() => _error = null);
-    await state.setBaseUrl(_server.text);
+
+    // Signing in always uses the stored address (or the compiled default), so the
+    // screen works on a first run with nothing saved. Only registration offers the
+    // field, because that is where someone sets up a self-hosted server.
+    if (_registering) {
+      final saved = await state.setBaseUrl(_server.text);
+      if (!saved) {
+        if (!mounted) return;
+        setState(() => _error = s('serverInvalid'));
+        return;
+      }
+    }
 
     final error = _registering
         ? await state.register(_name.text.trim(), _email.text.trim(), _password.text, 'Africa/Cairo')
@@ -124,13 +136,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(labelText: s('password')),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _server,
-                textDirection: TextDirection.ltr,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(labelText: s('server'), hintText: 'http://192.168.1.10:8000'),
-              ),
+              if (_registering) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _server,
+                  textDirection: TextDirection.ltr,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: s('server'),
+                    hintText: 'https://waqtak.wasmer.app',
+                    helperText: s('serverInvalid'),
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               FilledButton(
                 onPressed: state.loading ? null : _submit,

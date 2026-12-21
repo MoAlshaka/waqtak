@@ -21,13 +21,15 @@ class ReminderService
 
         $lead = (int) $block->reminder_lead_minutes;
 
-        if ($lead <= 0) {
+        // -1 means "no reminder". 0 is a real reminder that fires at the block's
+        // own start time, which is what "remind me exactly on time" means.
+        if ($lead < 0) {
             return;
         }
 
         $fireAt = $block->starts_at->copy()->subMinutes($lead);
 
-        if ($fireAt->isPast()) {
+        if ($fireAt->lessThanOrEqualTo(CarbonImmutable::now('UTC'))) {
             return;
         }
 
@@ -70,13 +72,14 @@ class ReminderService
 
         $lead = (int) $task->reminder_lead_minutes;
 
-        if ($lead <= 0) {
+        // -1 means "no reminder". 0 fires at the task's own due time.
+        if ($lead < 0) {
             return;
         }
 
         $fireAt = $task->due_at->copy()->subMinutes($lead);
 
-        if ($fireAt->isPast()) {
+        if ($fireAt->lessThanOrEqualTo(CarbonImmutable::now('UTC'))) {
             return;
         }
 
@@ -122,7 +125,7 @@ class ReminderService
      */
     public function dispatchDue(?CarbonImmutable $now = null, int $limit = 200): array
     {
-        $now ??= CarbonImmutable::now();
+        $now ??= CarbonImmutable::now('UTC');
         $staleBefore = $now->subMinutes(self::STALE_AFTER_MINUTES);
 
         $due = Reminder::due($now)->orderBy('fire_at')->limit($limit)->get();

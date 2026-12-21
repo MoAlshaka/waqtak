@@ -45,10 +45,16 @@ class AppState extends ChangeNotifier {
 
   Future<void> boot() async {
     _prefs = await SharedPreferences.getInstance();
-    baseUrl = _prefs?.getString('base_url') ?? _defaultBaseUrl;
+    baseUrl = normalizeBaseUrl(_prefs?.getString('base_url') ?? '') ?? _defaultBaseUrl;
     api.baseUrl = baseUrl;
 
-    final token = await _secure.read(key: 'token');
+    String? token;
+    try {
+      token = await _secure.read(key: 'token');
+    } catch (_) {
+      // A broken keystore must not stop the app from opening; the user signs in again.
+      token = null;
+    }
     final cachedUser = _prefs?.getString('user');
 
     if (token != null && cachedUser != null) {
@@ -67,11 +73,39 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> setBaseUrl(String value) async {
-    baseUrl = value.trim();
-    api.baseUrl = baseUrl;
-    await _prefs?.setString('base_url', baseUrl);
+  /// Saves a new server address. Returns false (and saves nothing) when the value
+  /// cannot build a URL, so the caller can show the error instead of a broken app.
+  Future<bool> setBaseUrl(String value) async {
+    final normalized = normalizeBaseUrl(value);
+
+    if (normalized == null) return false;
+
+    baseUrl = normalized;
+    api.baseUrl = normalized;
+    await _prefs?.setString('base_url', normalized);
     notifyListeners();
+    return true;
+  }
+
+  /// `https://host[:port][/path]` with no trailing slash, or null when invalid.
+  /// Trailing slashes and surrounding spaces are tolerated because people paste
+  /// addresses from a browser bar.
+  static String? normalizeBaseUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null) return null;
+    if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+    if (uri.host.isEmpty) return null;
+    if (uri.hasQuery || uri.hasFragment) return null;
+
+    var path = uri.path;
+    while (path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
+    }
+
+    return uri.replace(path: path, query: null, fragment: null).toString();
   }
 
   Future<String?> login(String email, String password) async {
@@ -143,8 +177,11 @@ class AppState extends ChangeNotifier {
 
     try {
       categories = await api.categories();
-      day = await api.day(todayDate());
-      week = await api.week(startOfWeek(todayDate()));
+      // /today is the server's answer for the user's own timezone; using the
+      // device clock here would shift the day for a phone set to another zone.
+      final today = await api.today();
+      day = today;
+      week = await api.week(startOfWeek(today.date));
       tasks = await api.tasks();
       offline = false;
       error = null;

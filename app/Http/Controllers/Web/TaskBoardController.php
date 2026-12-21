@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use Carbon\CarbonImmutable;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Task;
@@ -24,7 +25,7 @@ class TaskBoardController extends Controller
         match ($filter) {
             'done' => $query->where('done', true)->orderByDesc('completed_at'),
             'all' => $query->orderBy('due_at'),
-            'overdue' => $query->where('done', false)->where('due_at', '<', now())->orderBy('due_at'),
+            'overdue' => $query->where('done', false)->where('due_at', '<', CarbonImmutable::now('UTC'))->orderBy('due_at'),
             default => $query->where('done', false)->orderBy('due_at'),
         };
 
@@ -128,7 +129,7 @@ class TaskBoardController extends Controller
             'due_time' => ['nullable', 'regex:/^\d{1,2}:\d{2}(:\d{2})?$/'],
             'category_id' => ['nullable', 'integer'],
             'priority' => ['nullable', 'in:low,normal,high,urgent'],
-            'reminder_lead_minutes' => ['nullable', 'integer', 'min:0', 'max:10080'],
+            'reminder_lead_minutes' => ['nullable', 'integer', 'min:-1', 'max:10080'],
             'recurrence' => ['nullable', 'in:none,daily,weekly'],
             'recurrence_days' => ['nullable', 'array'],
             'recurrence_days.*' => ['integer', 'min:1', 'max:7'],

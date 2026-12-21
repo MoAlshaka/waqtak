@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use Carbon\CarbonImmutable;
 use App\Http\Controllers\Controller;
 use App\Models\Reminder;
 use Illuminate\Http\JsonResponse;
@@ -13,7 +14,7 @@ class ReminderController extends Controller
     {
         $reminders = Reminder::where('user_id', $request->user()->id)
             ->pending()
-            ->where('fire_at', '>=', now()->subMinutes(5))
+            ->where('fire_at', '>=', CarbonImmutable::now('UTC')->subMinutes(5))
             ->orderBy('fire_at')
             ->limit((int) $request->query('limit', 100))
             ->get()

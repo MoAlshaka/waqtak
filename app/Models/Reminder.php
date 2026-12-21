@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Casts\UtcInstant;
+use Carbon\CarbonImmutable;
+
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,10 +30,12 @@ class Reminder extends Model
     protected function casts(): array
     {
         return [
-            'fire_at' => 'datetime',
-            'sent_at' => 'datetime',
+            'fire_at' => UtcInstant::class,
+            'sent_at' => UtcInstant::class,
             'payload' => 'array',
             'attempts' => 'integer',
+            'created_at' => UtcInstant::class,
+            'updated_at' => UtcInstant::class,
         ];
     }
 
@@ -51,6 +56,7 @@ class Reminder extends Model
 
     public function scopeDue(Builder $query, ?\DateTimeInterface $now = null): Builder
     {
-        return $query->pending()->where('fire_at', '<=', $now ?? now());
+        // Query bindings bypass casts, so the value must already be UTC.
+        return $query->pending()->where('fire_at', '<=', $now ?? CarbonImmutable::now('UTC'));
     }
 }

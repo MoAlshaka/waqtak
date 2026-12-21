@@ -53,9 +53,9 @@
         <div class="field">
             <label for="block-lead">{{ __('Reminder') }}</label>
             <select class="select" id="block-lead" name="reminder_lead_minutes">
-                @foreach ([0, 5, 10, 15, 30, 60] as $lead)
+                @foreach ([-1, 0, 5, 10, 15, 30, 60] as $lead)
                     <option value="{{ $lead }}" @selected(old('reminder_lead_minutes', $isEdit ? $block->reminder_lead_minutes : 10) == $lead)>
-                        {{ $lead === 0 ? __('No reminder') : $lead.' '.__('min before') }}
+                        {{ $lead < 0 ? __('No reminder') : ($lead === 0 ? __('On time') : $lead.' '.__('min before')) }}
                     </option>
                 @endforeach
             </select>

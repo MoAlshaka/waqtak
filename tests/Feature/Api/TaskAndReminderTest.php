@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\DeviceToken;
 use App\Models\Reminder;
 use App\Models\Task;
+use App\Models\TimeBlock;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -198,5 +199,58 @@ class TaskAndReminderTest extends TestCase
         $this->postJson('/api/v1/devices', ['token' => 'abc123', 'platform' => 'android'])->assertCreated();
 
         $this->assertSame(1, DeviceToken::count());
+    }
+
+    public function test_a_lead_of_zero_fires_exactly_at_the_items_own_time(): void
+    {
+        $user = $this->user();
+        DeviceToken::create(['user_id' => $user->id, 'token' => 'test-token', 'platform' => 'android']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 08:00:00', 'Africa/Cairo'));
+
+        Task::create([
+            'user_id' => $user->id,
+            'title' => 'Right on time',
+            'due_date' => '2026-12-20',
+            'due_time' => '09:00',
+            'due_timezone' => 'Africa/Cairo',
+            'reminder_lead_minutes' => 0,
+        ]);
+
+        $reminder = Reminder::firstOrFail();
+
+        // 09:00 in Cairo is 07:00 UTC, and a zero lead must land on that instant.
+        $this->assertSame('2026-12-20 07:00:00', $reminder->fire_at->utc()->format('Y-m-d H:i:s'));
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 09:00:30', 'Africa/Cairo'));
+        $this->artisan('reminders:dispatch')->assertSuccessful();
+
+        $this->assertSame(Reminder::STATUS_SENT, $reminder->fresh()->status);
+    }
+
+    public function test_a_lead_of_minus_one_creates_no_reminder_at_all(): void
+    {
+        $user = $this->user();
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 08:00:00', 'Africa/Cairo'));
+
+        Task::create([
+            'user_id' => $user->id,
+            'title' => 'Quiet task',
+            'due_date' => '2026-12-20',
+            'due_time' => '09:00',
+            'due_timezone' => 'Africa/Cairo',
+            'reminder_lead_minutes' => -1,
+        ]);
+
+        TimeBlock::create([
+            'user_id' => $user->id,
+            'title' => 'Quiet block',
+            'date' => '2026-12-20',
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'timezone' => 'Africa/Cairo',
+            'reminder_lead_minutes' => -1,
+        ]);
+
+        $this->assertSame(0, Reminder::count());
     }
 }
